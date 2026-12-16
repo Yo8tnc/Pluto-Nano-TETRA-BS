@@ -41,7 +41,8 @@ ls -lh ~/pluto-backup/
 1. Download the custom `pluto.itb` image (from this repository or the release link below):
    ```bash
    cd ~
-   wget -O pluto.itb https://github.com
+   wget -O pluto.itb https://github.com/Yo8tnc/Pluto-Nano-TETRA-BS/raw/main/pluto.itb
+
    ```
 2. Mount the Pluto virtual mass-storage partition (`/dev/sda1`) on the Raspberry Pi, copy `pluto.itb`, sync, and unmount cleanly:
    ```bash
