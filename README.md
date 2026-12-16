@@ -150,3 +150,15 @@ This is a **hardware limitation of Pluto Nano**, not a software bug:
 2. **USB-over-IP (RNDIS) Jitter (`ip:192.168.2.1`):**
    * Because Pluto Nano streams IQ samples over virtual Ethernet (`rndis_host` / `eth1`), occasional USB/network scheduling jitter on the Raspberry Pi can cause momentary IQ buffer underruns (briefly dropping MER from ~26 dB to ~16 dB).
    * **Mitigation:** Always use a **black USB 2.0 port** on the Raspberry Pi 4, use a short shielded micro-USB data cable on the `SLAVE` port, and disable **Energy Economy / Power Save** and **Background Cell Scan** in the handheld's CPS codeplug.
+---
+
+## Step 5: Auto-Recovery Watchdog for USB-IP Stream Lockups (Recommended)
+
+After 2–3 hours of continuous operation, Pluto Nano's USB-over-IP (`ip:192.168.2.1`) RX stream may occasionally stall (`SoapySDR: recoverable RX Timeout` / `rxtx_timeslot failed (RxReadError)` repeating every 5 seconds), stopping RF transmission until the service is restarted.
+
+Add this lightweight cron watchdog on your Raspberry Pi to automatically restart the base station within seconds if the Pluto stream locks up (5 or more `RxReadError` events within 1 minute):
+
+```bash
+(sudo crontab -l 2>/dev/null | grep -v "RxReadError"; echo '* * * * * [ \$(journalctl -u eastation-bs --since "1 min ago" | grep -c "RxReadError") -ge 5 ] && systemctl restart eastation-bs') | sudo crontab -
+```
+*(For standalone BlueStation/FlowStation, replace `eastation-bs` with `bluestation-bs`.)*
